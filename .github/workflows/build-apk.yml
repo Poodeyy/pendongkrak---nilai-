@@ -19,17 +19,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
+      - name: Install Android SDK Command-line Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          mkdir -p ~/Android/sdk
+          cd ~/Android/sdk
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d temp
+          mkdir -p cmdline-tools/latest
+          mv temp/cmdline-tools/* cmdline-tools/latest/
+          rm -rf temp cmdline-tools.zip
+          echo "ANDROID_HOME=$HOME/Android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$HOME/Android/sdk" >> $GITHUB_ENV
+          echo "$HOME/Android/sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+
+      - name: Terima Semua Lisensi SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --sdk_root=$ANDROID_SDK_ROOT "platforms;android-34" "build-tools;34.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Grant execute permission for gradlew
+      - name: Beri izin jalankan gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
