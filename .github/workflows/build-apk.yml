@@ -21,7 +21,10 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+  uses: android-actions/setup-android@v3
+  with:
+    accept-licenses: true  # ← tambahkan baris ini!
+
 
       - name: Install Android SDK 35
         run: |
